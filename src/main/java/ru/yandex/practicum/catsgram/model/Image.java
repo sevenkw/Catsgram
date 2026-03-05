@@ -1,11 +1,11 @@
 package ru.yandex.practicum.catsgram.model;
 
-import lombok.EqualsAndHashCode;
+import lombok.Data;
 
-@EqualsAndHashCode(of = "id")
+@Data
 public class Image {
-    Long id;
-    long postId;
-    String originalFileName;
-    String filePath;
+    private Long id;
+    private long postId;
+    private String originalFileName;
+    private String filePath;
 }

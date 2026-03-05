@@ -4,12 +4,12 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import ru.yandex.practicum.catsgram.exception.ConditionsNotMetException;
 import ru.yandex.practicum.catsgram.exception.NotFoundException;
+import ru.yandex.practicum.catsgram.exception.ParameterNotValidException;
 import ru.yandex.practicum.catsgram.model.Post;
 
 import java.time.Instant;
-import java.util.Collection;
-import java.util.HashMap;
-import java.util.Map;
+import java.util.*;
+import java.util.stream.Collectors;
 
 // Указываем, что класс PostService - является бином и его
 // нужно добавить в контекст приложения
@@ -22,9 +22,36 @@ public class PostService {
     public PostService(UserService userService) {
         this.userService = userService;
     }
+    
+    public Collection<Post> findAll(Long size, SortOrder sort, Long from) {
+        if (sort == null) {
+            throw new ParameterNotValidException("sort", "Получено: " + sort + " должно быть: ask или desc");
+        }
+        if (from < 0) {
+            throw new ParameterNotValidException("from", "Начало выборки должно быть положительным числом");
+        }
+        if (size <= 0) {
+            throw new ParameterNotValidException("size", "Размер должен быть больше нуля");
+        }
 
-    public Collection<Post> findAll() {
-        return posts.values();
+        Comparator<Post> comparator = new PostComparator();
+        if (sort == SortOrder.DESCENDING) {
+            comparator = comparator.reversed();
+        }
+
+        return posts.values()
+                .stream()
+                .sorted(comparator)
+                .skip(from)
+                .limit(size)
+                .collect(Collectors.toList());
+    }
+
+    public Optional<Post> findById(Long id) {
+        if (posts.containsKey(id)) {
+            return Optional.of(posts.get(id));
+        }
+        return Optional.empty();
     }
 
     public Post create(Post post) {

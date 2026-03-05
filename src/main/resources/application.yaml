@@ -1,0 +1,6 @@
+spring:
+  main:
+    banner-mode: console
+    log-startup-info: false
+
+

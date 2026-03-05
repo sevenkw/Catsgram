@@ -20,6 +20,13 @@ public class UserService {
         return usersMap.values();
     }
 
+    public Optional<User> findUserById(Long userId) {
+        if (usersMap.containsKey(userId)) {
+            return Optional.of(usersMap.get(userId));
+        }
+        return Optional.empty();
+    }
+
 
     public User createUser(User user) {
         if (user.getEmail() == null || user.getEmail().isBlank()) {
@@ -69,12 +76,7 @@ public class UserService {
         throw new NotFoundException("Пользователь с id = " + newUser.getId() + " не найден");
     }
 
-    public Optional<User> findUserById(Long userId) {
-        if (usersMap.containsKey(userId)) {
-            return Optional.of(usersMap.get(userId));
-        }
-        return Optional.empty();
-    }
+
 
     private long getNextId() {
         long currentMaxId = usersMap.keySet()
